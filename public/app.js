@@ -286,9 +286,7 @@
     var sum = res.lines.reduce(function (a, l) { return a + l.shiftPct; }, 0);
     var sumLine = '';
     if (res.lines.length) {
-      sumLine = Math.abs(sum - 100) < 0.0005
-        ? '<div class="alert ok">占比合计 100% ✓</div>'
-        : '<div class="alert warn">占比合计 ' + pctText(sum) + '，' + (sum > 100 ? '多了' : '少了') + '。<div class="btnrow"><button class="primary" data-act="normalize">自动调整到 100%</button></div></div>';
+      sumLine = '<div class="alert info">份额合计 ' + pctText(sum) + '。百分比只作为比例使用，合计是多少都可以，不会阻挡计算。</div>';
     }
 
     return '<h2>第二步：今天上班的人</h2>' +
@@ -466,12 +464,8 @@
     }).join('') || '<p class="muted">尚无员工卡，请点击「+ 新增员工卡」。</p>';
 
     var sumA = res.lines.reduce(function (a, l) { return a + l.shiftPct; }, 0);
-    var canNorm = state.mode === 'A' && res.lines.length > 0 && Math.abs(sumA - 100) > 0.0005;
-    var totalLine = state.mode === 'A'
-      ? (Math.abs(sumA - 100) < 0.0005
-          ? '<div class="alert ok">今日百分比合计 ' + pctText(sumA) + '。✓</div>'
-          : '<div class="alert warn">今日百分比合计 ' + pctText(sumA) + '，不是 100%。请修正，或点击「标准化」。</div>')
-      : '<p class="hint">模式 B：工时决定各角色内部的分配。角色占池比例请在「新班次」设定。</p>';
+    var canNorm = false;
+    var totalLine = '<div class="alert info">份额合计 ' + pctText(sumA) + '。百分比只作为比例使用，不会阻挡计算。</div>';
 
     var pickRows = state.draft.picks.map(function (p) {
       var c = findCard(p.empId);

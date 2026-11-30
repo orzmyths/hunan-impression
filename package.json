@@ -5,7 +5,7 @@
   "type": "module",
   "description": "韶山印象 服务费分配 · Hunan Impression service charge distribution",
   "scripts": {
-    "test": "node tests/test-engine.cjs",
+    "test": "node tests/test-share-weights.cjs",
     "check": "node --check api/extract.js && node --check api/records.js && node --check api/shifts.js && node --check lib/db.js && node --check lib/visitor.js"
   },
   "dependencies": {

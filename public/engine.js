@@ -117,44 +117,29 @@
       return result;
     }
 
+    // 分配方式：每人的百分比是「份额权重」，不是池的百分比。
+    // Share-weight model (DC, 2026-11-29): each % is a weight, the weights may add to any total,
+    // and the total is never checked. Hours and role groups are not used. Mode A/B is ignored.
+    //   S = sum of weights; share = pool x weight / S; rounded to cents;
+    //   any cent difference goes to the person with the largest share.
+    var weights = lines.map(function (l) {
+      return isFinite(l.shiftPct) && l.shiftPct > 0 ? l.shiftPct : 0;
+    });
+    var S = 0;
+    weights.forEach(function (w) { S += w; });
+    if (!(S > 0)) {
+      errors.push('请为今天上班的员工设定大于 0 的份额百分比。');
+    }
     var grossC = lines.map(function () { return 0; });
-
-    if (state.mode === 'A') {
-      var sumPct = 0;
-      lines.forEach(function (l) { sumPct += l.shiftPct; });
-      if (Math.abs(sumPct - 100) > PCT_TOLERANCE) {
-        errors.push('今日百分比合计 ' + sumPct.toFixed(2) + '%，不是 100%。请修正，或点击「标准化」。');
-      }
-      grossC = largestRemainder(poolC, lines.map(function (l) { return l.shiftPct; }));
-    } else {
-      var roles = state.roles;
-      var rp = roles.map(function (r) {
-        var v = num(state.rolePcts[r]);
-        return isFinite(v) && v >= 0 ? v : 0;
+    if (S > 0) {
+      var big = 0;
+      lines.forEach(function (l, j) {
+        grossC[j] = Math.round(poolC * weights[j] / S);
+        if (weights[j] > weights[big]) big = j;
       });
-      var rsum = 0;
-      rp.forEach(function (v) { rsum += v; });
-      if (Math.abs(rsum - 100) > PCT_TOLERANCE) {
-        errors.push('角色百分比合计 ' + rsum.toFixed(2) + '%，不是 100%。');
-      }
-      var roleC = largestRemainder(poolC, rp);
-      roles.forEach(function (r, i) {
-        var idx = [];
-        lines.forEach(function (l, j) { if (l.card.role === r) idx.push(j); });
-        if (idx.length === 0) {
-          if (rp[i] > 0) {
-            errors.push(r + ' 占池 ' + rp[i] + '%，但今天没有挑选该角色的员工，这部分金额无人领取。');
-          }
-          return;
-        }
-        var hrs = idx.map(function (j) { return lines[j].hours; });
-        var H = 0;
-        hrs.forEach(function (h) { H += h; });
-        if (rp[i] > 0 && H <= 0) errors.push('请输入今日挑选的 ' + r + ' 员工工时。');
-        if (rp[i] === 0) warnings.push('模式 B 中 ' + r + ' 为 0%，今天挑选的 ' + r + ' 员工将领取 $0。');
-        var shares = largestRemainder(roleC[i], hrs);
-        idx.forEach(function (j, k) { grossC[j] = shares[k]; });
-      });
+      var diff = poolC;
+      grossC.forEach(function (g) { diff -= g; });
+      grossC[big] += diff;
     }
 
     // 每位员工的错误扣款（按其毛额的百分比）。
@@ -190,17 +175,17 @@
     var P = 0, H2 = 0;
     dedLines.forEach(function (x) { P += x.poolDedC; H2 += x.houseDedC; });
 
-    // 「送回池」的金额，分给没有送回池扣款、且毛额大于 0 的员工，依毛额比例分配。
+    // 「送回池」的金额，分给没有送回池扣款、且份额大于 0 的员工，依份额百分比分配。
     var redistC = lines.map(function () { return 0; });
     var recIdx = [];
     lines.forEach(function (l, j) {
-      if (dedLines[j].poolDedC === 0 && grossC[j] > 0) recIdx.push(j);
+      if (dedLines[j].poolDedC === 0 && weights[j] > 0) recIdx.push(j);
     });
     if (P > 0) {
       if (recIdx.length === 0) {
         errors.push('没有其他员工可以接收「送回池」的金额。请选择「归店家」，或增加员工。');
       } else {
-        var sh = largestRemainder(P, recIdx.map(function (j) { return grossC[j]; }));
+        var sh = largestRemainder(P, recIdx.map(function (j) { return weights[j]; }));
         recIdx.forEach(function (j, k) { redistC[j] = sh[k]; });
       }
     }
