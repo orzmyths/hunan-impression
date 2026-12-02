@@ -135,9 +135,11 @@
   details { margin: 10px 0; }
   details summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 4px 0; }
 </style>
+<link rel="stylesheet" href="look.css">
 </head>
 <body>
 <div id="app"></div>
+<script src="i18n.js"></script>
 <script>
 /* 韶山印象 服务费分配引擎 Hunan Impression service charge engine
  * 纯计算，不操作 DOM。金额一律以整数「分」处理。
@@ -424,6 +426,7 @@
   var DEFAULT_ROLES = ['服务员', '厨房', '传菜员', '收银员', '其他'];
   var SHIFTS = ['午市', '晚市'];
   var root = document.getElementById('app');
+  HILang.setTitles({ zh: '韶山印象 Hunan Impression · 服务费分配', en: 'Hunan Impression · Service charge split' });
 
   var storageOK = true;
   var dlCap = null;
@@ -492,6 +495,16 @@
   function amt(c) { return (c / 100).toFixed(2); }
   function modeLabel(m) { return m === 'B' ? '模式 B（角色比例后按工时）' : '模式 A（直接百分比）'; }
   function destLabel(d) { return d === 'house' ? '归店家' : '送回池'; }
+  // 语言与外观按钮 language and look toggles (shown on every screen)
+  function prefsHTML() {
+    var en = HILang.getLang() === 'en';
+    var glass = HILang.getLook() === 'glass';
+    return '<div class="prefs" role="group" aria-label="Language">' +
+      '<button class="seg' + (en ? '' : ' on') + '" data-act="lang" data-id="zh" aria-pressed="' + (en ? 'false' : 'true') + '">中文</button>' +
+      '<button class="seg' + (en ? ' on' : '') + '" data-act="lang" data-id="en" aria-pressed="' + (en ? 'true' : 'false') + '">EN</button>' +
+      '<button class="seg look' + (glass ? ' on' : '') + '" data-act="look" aria-pressed="' + (glass ? 'true' : 'false') + '">玻璃外观</button>' +
+    '</div>';
+  }
 
   // ---------- 状态 state ----------
   function sampleLibrary() {
@@ -570,6 +583,7 @@
     } catch (e) { /* 非文字栏位 not a text field */ }
     root.innerHTML = view();
     if (window.HIHooks && HIHooks.afterRender) HIHooks.afterRender(root);
+    HILang.apply(root);
     if (fk) {
       var all = root.querySelectorAll('[data-fk]');
       for (var i = 0; i < all.length; i++) {
@@ -624,7 +638,8 @@
 
     return '' +
       '<header class="top"><div><h1>Hunan Impression 韶山印象</h1>' +
-      '<p class="sub">服务费分配 · 5152 Moorpark Ave #30, San Jose, CA 95129</p></div><a class="recs" href="records.html">查看记录页</a></header>' +
+      '<p class="sub">服务费分配 · 5152 Moorpark Ave #30, San Jose, CA 95129</p></div>' +
+      '<div class="top-actions">' + prefsHTML() + '<a class="recs" href="records.html">查看记录页</a></div></header>' +
       (ui.advanced ? '<nav class="tabs">' + tabs + '</nav>' : '') +
       '<main>' + banners + '<div class="toggle-row"><button data-act="toggle-advanced">' + (ui.advanced ? '回到简单模式' : '进阶设置') + '</button></div>' + body + '</main>' +
       toastHTML + modalHTML();
@@ -665,7 +680,7 @@
       '<div class="fields2">' +
         '<label>日期<input type="date"' + bind('date') + ' value="' + esc(d.date) + '"></label>' +
         '<label>班次<select' + bind('shift') + '>' + SHIFTS.map(function (x) {
-          return '<option' + (d.shift === x ? ' selected' : '') + '>' + x + '</option>';
+          return '<option value="' + esc(x) + '"' + (d.shift === x ? ' selected' : '') + '>' + x + '</option>';
         }).join('') + '</select></label>' +
       '</div>' +
       '<label class="big-field">服务费总额 ($)<input type="text" inputmode="decimal"' + bind('sc') + ' value="' + esc(d.sc) + '" placeholder="例如 1800.00"></label>' +
@@ -827,7 +842,7 @@
         '<div class="fields3">' +
           '<label>日期<input type="date"' + bind('date') + ' value="' + esc(d.date) + '"></label>' +
           '<label>班次<select' + bind('shift') + '>' + SHIFTS.map(function (s) {
-            return '<option' + (d.shift === s ? ' selected' : '') + '>' + s + '</option>';
+            return '<option value="' + esc(s) + '"' + (d.shift === s ? ' selected' : '') + '>' + s + '</option>';
           }).join('') + '</select></label>' +
           '<label>净销售额（选填，仅供记录） ($)<input type="text" inputmode="decimal"' + bind('sales') + ' value="' + esc(d.sales) + '" placeholder="10000.00"></label>' +
         '</div>' +
@@ -903,7 +918,7 @@
         form = '<div class="dedform">' +
           '<label>扣款 %<input type="text" inputmode="decimal"' + bind('ded-pct') + ' value="' + esc(f.pct) + '"></label>' +
           '<label>原因<select' + bind('ded-reason') + '>' + REASONS.map(function (r) {
-            return '<option' + (r === f.reason ? ' selected' : '') + '>' + esc(r) + '</option>';
+            return '<option value="' + esc(r) + '"' + (r === f.reason ? ' selected' : '') + '>' + esc(r) + '</option>';
           }).join('') + '</select></label>' +
           '<label>备注（选填）<input type="text"' + bind('ded-note') + ' value="' + esc(f.note) + '"></label>' +
           '<fieldset><legend>金额去向</legend>' +
@@ -984,7 +999,7 @@
       if (!rec) { ui.histId = null; return viewHistory(); }
       return '<section class="card"><div class="row between wrap"><h2>已保存班次 · ' + esc(rec.date) + ' ' + esc(rec.shift) + '</h2>' +
         '<div class="btnrow"><button data-act="hist-back">← 返回历史列表</button><button data-act="show-csv" data-id="' + rec.id + '">导出 CSV</button></div></div>' +
-        '<p class="hint">保存于 ' + esc(new Date(rec.savedAt).toLocaleString('zh-CN')) + '。过去的班次仅供查看。</p>' +
+        '<p class="hint">保存于 ' + esc(new Date(rec.savedAt).toLocaleString(HILang.getLang() === 'en' ? 'en-US' : 'zh-CN')) + '。过去的班次仅供查看。</p>' +
         breakdownHTML(rec.result, { date: rec.date, shift: rec.shift, mode: rec.mode, salesC: rec.salesC, rolePcts: rec.rolePcts }) +
         '</section>' + panelHTML();
     }
@@ -1121,7 +1136,7 @@
         (m.error ? '<div class="alert warn">' + esc(m.error) + '</div>' : '') +
         '<label>全名<input type="text"' + bind('card-name') + ' value="' + esc(d.name) + '"></label>' +
         '<label>角色<select' + bind('card-role') + '>' + state.roles.map(function (r) {
-          return '<option' + (r === d.role ? ' selected' : '') + '>' + esc(r) + '</option>';
+          return '<option value="' + esc(r) + '"' + (r === d.role ? ' selected' : '') + '>' + esc(r) + '</option>';
         }).join('') + '</select></label>' +
         '<label>基本占池比例（%）<input type="text" inputmode="decimal"' + bind('card-base') + ' value="' + esc(d.base) + '"></label>' +
         '<label class="check"><input type="checkbox"' + bind('card-active') + (d.active ? ' checked' : '') + '> 启用（停用的卡会保存，但不参与计算）</label>' +
@@ -1135,6 +1150,8 @@
   // ---------- 动作 actions ----------
   var actions = {
     'tab': function (el) { ui.tab = el.dataset.id; ui.histId = null; ui.panel = null; },
+    'lang': function (el) { HILang.setLang(el.dataset.id); },
+    'look': function () { HILang.setLook(HILang.getLook() === 'glass' ? 'flat' : 'glass'); },
 
     'calc': function () {
       var r = E.calculate(state);

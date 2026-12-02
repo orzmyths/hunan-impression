@@ -1,0 +1,112 @@
+/* 韶山印象 外观：语言切换与玻璃外观 · Look: language switch and glass view
+ * 加在各页原有样式之后，只覆盖外观，不改动任何计算或数据。
+ * Loaded after each page's own styles. It only changes appearance, never data or calculations.
+ */
+
+/* —— 顶部列：标题在左，语言、外观与记录页在右 · header: title left, controls right —— */
+header.top, body > header {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.prefs {
+  display: inline-flex; align-items: stretch; border: 1px solid rgba(255, 255, 255, .75);
+  border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, .12);
+}
+.prefs .seg {
+  border: 0; border-radius: 0; background: transparent; color: #fff;
+  padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.prefs .seg + .seg { border-left: 1px solid rgba(255, 255, 255, .6); }
+.prefs .seg.on { background: #fff; color: var(--accent, #8a1c1c); }
+.prefs .seg:hover:not(.on) { background: rgba(255, 255, 255, .18); }
+
+/* 记录页链接：白字，在红色标题列上清楚可读 · records link: white text, readable on the red header */
+header .recs { color: #fff; border-color: rgba(255, 255, 255, .8); background: rgba(255, 255, 255, .12); }
+header .recs:hover { background: rgba(255, 255, 255, .24); }
+
+/* 英文模式只显示英文句子；中文模式保留原本的双语显示 · English mode shows only the English line */
+html.lang-en .zh { display: none !important; }
+
+/* —— 玻璃外观 glass view —— */
+html.look-glass body {
+  min-height: 100vh;
+  background:
+    radial-gradient(60vw 50vh at 0% 0%, rgba(176, 58, 46, .30), transparent 60%),
+    radial-gradient(55vw 45vh at 100% 10%, rgba(230, 170, 90, .30), transparent 60%),
+    radial-gradient(70vw 55vh at 60% 100%, rgba(138, 28, 28, .22), transparent 65%),
+    linear-gradient(160deg, #f7ece2 0%, #f1e6da 50%, #ebdfd3 100%);
+  background-attachment: fixed;
+}
+html.look-glass header.top, html.look-glass body > header {
+  background: rgba(138, 28, 28, .74);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-bottom: 1px solid rgba(255, 255, 255, .35);
+  box-shadow: 0 10px 30px rgba(138, 28, 28, .22);
+}
+html.look-glass nav.tabs {
+  background: rgba(255, 255, 255, .45);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border-bottom: 1px solid rgba(255, 255, 255, .6);
+}
+
+/* 所有卡片与面板：磨砂半透明 · frosted translucent panels */
+html.look-glass .card, html.look-glass .emp, html.look-glass .pick, html.look-glass .env,
+html.look-glass .chip, html.look-glass .consent, html.look-glass .ai-box, html.look-glass .dedform,
+html.look-glass .steps li, html.look-glass .modal, html.look-glass .wrap, html.look-glass .sticky,
+html.look-glass .sum-check {
+  background: rgba(255, 255, 255, .54);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: 0 8px 28px rgba(80, 40, 25, .10), inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+html.look-glass .env { background: rgba(255, 255, 255, .48); }
+html.look-glass .net, html.look-glass th { background: rgba(255, 255, 255, .42); }
+html.look-glass .steps li.on { background: rgba(255, 255, 255, .7); }
+html.look-glass .sum-check { background: rgba(233, 244, 234, .78); }
+html.look-glass .grid-t tr.click:hover { background: rgba(255, 255, 255, .45); }
+html.look-glass .sticky { background: rgba(255, 255, 255, .62); }
+
+/* 输入框与按钮 · inputs and buttons */
+html.look-glass input[type=text], html.look-glass input[type=number], html.look-glass input[type=date],
+html.look-glass select, html.look-glass textarea {
+  background: rgba(255, 255, 255, .72); border-color: rgba(138, 28, 28, .22);
+}
+html.look-glass textarea.code { background: rgba(255, 255, 255, .55); }
+html.look-glass button, html.look-glass .btn {
+  background: rgba(255, 255, 255, .62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: rgba(138, 28, 28, .22);
+}
+html.look-glass button.primary {
+  background: rgba(138, 28, 28, .88);
+  border-color: rgba(138, 28, 28, .9);
+  box-shadow: 0 4px 14px rgba(138, 28, 28, .25);
+}
+html.look-glass button.primary:hover { background: rgba(176, 58, 46, .92); }
+html.look-glass .opt.on { background: rgba(138, 28, 28, .88); }
+html.look-glass .records-hint { color: #5b4f49; }
+
+/* 提示框保留各自颜色，只加上透明度 · alerts keep their colour, now translucent */
+html.look-glass .alert.warn, html.look-glass .alert.warn.ai-draft { background: rgba(255, 244, 220, .8); }
+html.look-glass .alert.info { background: rgba(238, 243, 251, .8); }
+html.look-glass .alert.ok { background: rgba(233, 244, 234, .8); }
+html.look-glass .alert.demo { background: rgba(253, 236, 207, .8); }
+html.look-glass .doubt { background: rgba(255, 240, 240, .86); }
+
+/* 弹窗与提示 · modal and toast */
+html.look-glass .modal-bg { background: rgba(60, 30, 25, .30); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+html.look-glass .toast {
+  background: rgba(43, 36, 32, .82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, .18);
+}
+
+/* 手机版也维持玻璃效果 · glass on small screens too */
+@media (max-width: 560px) {
+  html.look-glass .card, html.look-glass .env, html.look-glass .pick { border-radius: 14px; }
+}

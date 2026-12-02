@@ -100,5 +100,25 @@ function state(library, picks, pool) {
   check('no staff gives an error message', r.errors.length > 0);
 }
 
+// 验收 · Acceptance check (DC, 2026-12-02): pool $1,800; A at 10% share = $180 gross;
+// a 10% mistake deduction = $18. House: A net $162, house line $18. Pool: A net $162, others +$18 in total.
+{
+  const lib = [card('a', 'A', 10), card('b', 'B', 90)];
+  const house = E.calculate(state(lib, [pick('a', undefined, [{ id: 'v1', pct: '10', reason: '其他', note: '', dest: 'house' }]), pick('b')], 1800));
+  const ha = house.lines.find((l) => l.empId === 'a'), hb = house.lines.find((l) => l.empId === 'b');
+  check('acceptance: A gross = $180.00', ha.grossC === 18000);
+  check('acceptance: house deduction = $18.00', ha.dedC === 1800);
+  check('acceptance: house case A net = $162.00', ha.netC === 16200);
+  check('acceptance: house case house line = $18.00', house.houseC === 1800);
+  check('acceptance: house case reconciled', house.reconciled === true);
+
+  const pool = E.calculate(state(lib, [pick('a', undefined, [{ id: 'v2', pct: '10', reason: '其他', note: '', dest: 'pool' }]), pick('b')], 1800));
+  const pa = pool.lines.find((l) => l.empId === 'a'), pb = pool.lines.find((l) => l.empId === 'b');
+  check('acceptance: pool case A net = $162.00', pa.netC === 16200);
+  check('acceptance: pool case others gain exactly $18.00', pb.netC - hb.netC === 1800);
+  check('acceptance: pool case reconciled', pool.reconciled === true);
+  check('acceptance: pool case has no house line', pool.houseC === 0);
+}
+
 console.log(ok ? 'ALL PASS' : 'SOME FAILED');
 process.exit(ok ? 0 : 1);

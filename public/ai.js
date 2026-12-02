@@ -161,10 +161,10 @@
         '<label class="btn file-btn">选择报表照片<input type="file" accept="image/jpeg,image/png,image/webp" data-ai="file" class="hide"></label>' +
         '<span class="hint">' + esc(S.fileName || '尚未选择照片') + '</span>' +
       '</div>' +
-      '<p class="note">' + esc(PHOTO_NOTE_ZH) + '<br><span class="en">' + esc(PHOTO_NOTE_EN) + '</span></p>' +
+      '<p class="note"><span class="zh">' + esc(PHOTO_NOTE_ZH) + '</span><span class="en">' + esc(PHOTO_NOTE_EN) + '</span></p>' +
       (S.preview ? '<img class="preview" alt="报表照片预览" src="' + S.preview + '">' : '') +
       '<textarea rows="3" data-ai="text" data-fk="ai-text" placeholder="或把报表文字贴在这里">' + esc(S.text) + '</textarea>' +
-      '<p class="note">' + esc(TEXT_NOTE_ZH) + '<br><span class="en">' + esc(TEXT_NOTE_EN) + '</span></p>' +
+      '<p class="note"><span class="zh">' + esc(TEXT_NOTE_ZH) + '</span><span class="en">' + esc(TEXT_NOTE_EN) + '</span></p>' +
       '<div class="btnrow"><button class="primary" data-ai="read"' + (S.busy ? ' disabled' : '') + '>' +
         (S.busy ? '读取中…' : '用 AI 读取') + '</button></div>' +
       msg + doubt + banner +
@@ -176,7 +176,7 @@
       return '<li><p class="zh">' + esc(c.zh) + '</p><p class="en">' + esc(c.en) + '</p></li>';
     }).join('');
     return '<div class="consent" role="note">' +
-      '<h3>使用前请先阅读 · Please read before you use</h3>' +
+      '<h3><span class="zh">使用前请先阅读 · </span>Please read before you use</h3>' +
       '<ol>' + items + '</ol>' +
       '<div class="btnrow">' +
         '<button data-ai="clear-local">删除本设备上的资料</button>' +
@@ -206,7 +206,7 @@
   document.head.appendChild(css);
 
   async function clearDb() {
-    if (!window.confirm('确定删除数据库中属于你这个浏览器的使用记录吗？此操作无法复原。')) return;
+    if (!window.confirm(HILang.t('确定删除数据库中属于你这个浏览器的使用记录吗？此操作无法复原。'))) return;
     try {
       var res = await fetch('/api/records', { method: 'DELETE', credentials: 'same-origin' });
       var d = await res.json();
@@ -219,7 +219,7 @@
   }
 
   function clearLocal() {
-    if (!window.confirm('确定删除本设备上的员工卡与历史记录吗？此操作无法复原。')) return;
+    if (!window.confirm(HILang.t('确定删除本设备上的员工卡与历史记录吗？此操作无法复原。'))) return;
     S.notice = '';
     HIHooks.clearLocal();
   }

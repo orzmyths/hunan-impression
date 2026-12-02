@@ -27,11 +27,19 @@
   button:disabled { opacity:.4; cursor:default; }
   #msg { text-align:center; color:var(--muted); padding:20px; }
 </style>
+<link rel="stylesheet" href="look.css">
 </head>
 <body>
 <header>
   <h1>记录页 Records</h1>
-  <a href="/">← 回到韶山印象服务费分配</a>
+  <div class="top-actions">
+    <div class="prefs" role="group" aria-label="Language">
+      <button class="seg" data-act="lang" data-id="zh" aria-pressed="true">中文</button>
+      <button class="seg" data-act="lang" data-id="en" aria-pressed="false">EN</button>
+      <button class="seg look" data-act="look" aria-pressed="true">玻璃外观</button>
+    </div>
+    <a href="/">← 回到韶山印象服务费分配</a>
+  </div>
 </header>
 <main>
   <div class="note">
@@ -53,10 +61,29 @@
     <button id="next">下一页</button>
   </nav>
 </main>
+<script src="i18n.js"></script>
 <script>
 (function () {
   'use strict';
   var page = 1, pages = 1;
+  HILang.setTitles({ zh: '记录页 · 韶山印象 Hunan Impression', en: 'Records · Hunan Impression' });
+
+  // 同步语言与外观按钮，并翻译整页 · sync toggle buttons and translate the whole page
+  function refreshUi() {
+    var en = HILang.getLang() === 'en';
+    var glass = HILang.getLook() === 'glass';
+    document.querySelectorAll('[data-act="lang"]').forEach(function (b) {
+      var on = (b.dataset.id === 'en') === en;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var lookBtn = document.querySelector('[data-act="look"]');
+    if (lookBtn) {
+      lookBtn.classList.toggle('on', glass);
+      lookBtn.setAttribute('aria-pressed', glass ? 'true' : 'false');
+    }
+    HILang.apply(document.body);
+  }
   var STATUS = { ok: '成功', error: '失败', limited: '达到上限' };
   var TYPE = { photo: '照片', text: '文字' };
 
@@ -86,7 +113,7 @@
   }
 
   function row(r) {
-    var when = new Date(r.created_at).toLocaleString('zh-CN', { hour12: false });
+    var when = new Date(r.created_at).toLocaleString(HILang.getLang() === 'en' ? 'en-US' : 'zh-CN', { hour12: false });
     var badge = r.is_sample ? '<span class="badge">示例（虚构）</span>' : '';
     var summary = '<div class="muted">' + esc(r.input_summary || '') + '</div>';
     return '<tr>' +
@@ -112,12 +139,25 @@
         document.getElementById('pageinfo').textContent = '第 ' + page + ' / ' + pages + ' 页，共 ' + d.total + ' 笔';
         document.getElementById('prev').disabled = page <= 1;
         document.getElementById('next').disabled = page >= pages;
+        refreshUi();
       })
-      .catch(function () { msg.textContent = '无法读取记录，请稍后再试。'; });
+      .catch(function () { msg.textContent = '无法读取记录，请稍后再试。'; refreshUi(); });
   }
 
   document.getElementById('prev').addEventListener('click', function () { if (page > 1) load(page - 1); });
   document.getElementById('next').addEventListener('click', function () { if (page < pages) load(page + 1); });
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!el) return;
+    if (el.dataset.act === 'lang') {
+      HILang.setLang(el.dataset.id);
+      load(page);
+    } else if (el.dataset.act === 'look') {
+      HILang.setLook(HILang.getLook() === 'glass' ? 'flat' : 'glass');
+      refreshUi();
+    }
+  });
+  refreshUi();
   load(1);
 })();
 </script>
