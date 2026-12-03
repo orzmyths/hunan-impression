@@ -14,7 +14,7 @@
   'use strict';
 
   var LANG_KEY = 'hunan-impression-lang';
-  var LOOK_KEY = 'hunan-impression-look';
+  var LOOK_KEY = 'hunan-impression-look'; // 旧设定，仅用于清除 legacy key, cleared on load
 
   // 中文 → English 对照表。较长的词组会先被替换。
   // Chinese to English table. Longer phrases are replaced first.
@@ -34,7 +34,6 @@
     ['查看记录页', 'View records'],
     ['进阶设置', 'Advanced settings'],
     ['回到简单模式', 'Back to simple mode'],
-    ['玻璃外观', 'Glass look'],
     ['新班次', 'New shift'],
     ['员工卡', 'Staff cards'],
     ['结果（需修正）', 'Results (needs fixing)'],
@@ -503,7 +502,10 @@
   }
 
   var lang = readPref(LANG_KEY, ['zh', 'en'], 'zh');
-  var look = readPref(LOOK_KEY, ['glass', 'flat'], 'glass');
+  // 外观固定为玻璃。旧的「平面」设定会被忽略并清除。
+  // The look is always glass. Any saved flat preference is ignored and cleared.
+  var look = 'glass';
+  try { localStorage.removeItem(LOOK_KEY); } catch (e) { /* 忽略 ignore */ }
   var titles = null;
 
   // 翻译一段文字。中文模式不替换（但函数仍可安全调用）。
@@ -551,8 +553,7 @@
     // 目前语言 'zh' 或 'en' · current language
     getLang: function () { return lang; },
     setLang: function (l) { lang = l === 'en' ? 'en' : 'zh'; writePref(LANG_KEY, lang); },
-    getLook: function () { return look; },
-    setLook: function (l) { look = l === 'flat' ? 'flat' : 'glass'; writePref(LOOK_KEY, look); },
+    getLook: function () { return 'glass'; },
     t: function (s) { return lang === 'en' ? translate(s) : s; },
     // 页面标题（zh, en）· page titles
     setTitles: function (t) { titles = t; },
@@ -563,7 +564,7 @@
       var html = document.documentElement;
       html.lang = en ? 'en' : 'zh-CN';
       html.classList.toggle('lang-en', en);
-      html.classList.toggle('look-glass', look === 'glass');
+      html.classList.add('look-glass');
       if (titles) document.title = en ? titles.en : titles.zh;
       walk(scope || document.body, en);
     },

@@ -495,14 +495,12 @@
   function amt(c) { return (c / 100).toFixed(2); }
   function modeLabel(m) { return m === 'B' ? '模式 B（角色比例后按工时）' : '模式 A（直接百分比）'; }
   function destLabel(d) { return d === 'house' ? '归店家' : '送回池'; }
-  // 语言与外观按钮 language and look toggles (shown on every screen)
+  // 语言按钮 language toggle (shown on every screen)
   function prefsHTML() {
     var en = HILang.getLang() === 'en';
-    var glass = HILang.getLook() === 'glass';
     return '<div class="prefs" role="group" aria-label="Language">' +
       '<button class="seg' + (en ? '' : ' on') + '" data-act="lang" data-id="zh" aria-pressed="' + (en ? 'false' : 'true') + '">中文</button>' +
       '<button class="seg' + (en ? ' on' : '') + '" data-act="lang" data-id="en" aria-pressed="' + (en ? 'true' : 'false') + '">EN</button>' +
-      '<button class="seg look' + (glass ? ' on' : '') + '" data-act="look" aria-pressed="' + (glass ? 'true' : 'false') + '">玻璃外观</button>' +
     '</div>';
   }
 
@@ -1151,7 +1149,6 @@
   var actions = {
     'tab': function (el) { ui.tab = el.dataset.id; ui.histId = null; ui.panel = null; },
     'lang': function (el) { HILang.setLang(el.dataset.id); },
-    'look': function () { HILang.setLook(HILang.getLook() === 'glass' ? 'flat' : 'glass'); },
 
     'calc': function () {
       var r = E.calculate(state);

@@ -36,7 +36,6 @@
     <div class="prefs" role="group" aria-label="Language">
       <button class="seg" data-act="lang" data-id="zh" aria-pressed="true">中文</button>
       <button class="seg" data-act="lang" data-id="en" aria-pressed="false">EN</button>
-      <button class="seg look" data-act="look" aria-pressed="true">玻璃外观</button>
     </div>
     <a href="/">← 回到韶山印象服务费分配</a>
   </div>
@@ -71,17 +70,11 @@
   // 同步语言与外观按钮，并翻译整页 · sync toggle buttons and translate the whole page
   function refreshUi() {
     var en = HILang.getLang() === 'en';
-    var glass = HILang.getLook() === 'glass';
     document.querySelectorAll('[data-act="lang"]').forEach(function (b) {
       var on = (b.dataset.id === 'en') === en;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    var lookBtn = document.querySelector('[data-act="look"]');
-    if (lookBtn) {
-      lookBtn.classList.toggle('on', glass);
-      lookBtn.setAttribute('aria-pressed', glass ? 'true' : 'false');
-    }
     HILang.apply(document.body);
   }
   var STATUS = { ok: '成功', error: '失败', limited: '达到上限' };
@@ -152,9 +145,6 @@
     if (el.dataset.act === 'lang') {
       HILang.setLang(el.dataset.id);
       load(page);
-    } else if (el.dataset.act === 'look') {
-      HILang.setLook(HILang.getLook() === 'glass' ? 'flat' : 'glass');
-      refreshUi();
     }
   });
   refreshUi();
